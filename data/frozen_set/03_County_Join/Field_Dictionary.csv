@@ -1,0 +1,44 @@
+﻿Field,Type,Source_ID,Meaning,Limit
+GEOID,Text,All,Five-character Census state+county FIPS; preferred join key.,Census reference codes
+FIPS_NUM,Integer,All,Numeric form of GEOID; alternate key if the map stores FIPS numerically.,Derived from GEOID
+STATEFP,Text,All,Two-character state FIPS 01.,Census reference codes
+COUNTYFP,Text,All,Three-character county FIPS.,Census reference codes
+COUNTY,Text,All,Canonical county name.,Census reference codes
+COUNTY_FULL,Text,All,County name with County suffix.,Census reference codes
+YEAR,Integer,All,Target join-table year 2019. Does not independently confirm provisional source dates.,Analytical target
+pop2019,Number,D11,"Estimated county resident population, July 1 2019",2019 selected; D18 year is filename-based
+pop2019_status,Text,D11,"NUMERIC, ZERO, SUPP_LT10, BLOCK_LT10 or ABSENT. Unknowns remain blank in numeric field.",Source disclosure classification
+arr_d18,Number,D18,"Arrests, per researcher statement that documentation calls the measure arrests; unique people versus arrest events not independently resolved",2019 selected; D18 year is filename-based
+arr_d18_status,Text,D18,"NUMERIC, ZERO, SUPP_LT10, BLOCK_LT10 or ABSENT. Unknowns remain blank in numeric field.",Source disclosure classification
+od_death,Number,D24,Reported overdose deaths,2019 selected; D18 year is filename-based
+od_death_status,Text,D24,"NUMERIC, ZERO, SUPP_LT10, BLOCK_LT10 or ABSENT. Unknowns remain blank in numeric field.",Source disclosure classification
+od_death_rate,Number,D24,"Published source rate retained without recalculation. Per 100,000 people",Do not compare rates with different scales or populations
+od_death_rate_status,Text,D24,"PUBLISHED, PUBLISHED_UNIT_UNVERIFIED, SUPPRESSED or NOT_REPORTED.",Published rate availability
+rx_claim,Number,D28,Opioid prescriptions among Medicaid/BCBSAL recipients,2019 selected; D18 year is filename-based
+rx_claim_status,Text,D28,"NUMERIC, ZERO, SUPP_LT10, BLOCK_LT10 or ABSENT. Unknowns remain blank in numeric field.",Source disclosure classification
+rx_claim_rate,Number,D28,Published source rate retained without recalculation. Unit/denominator unverified,Do not compare rates with different scales or populations
+rx_claim_rate_status,Text,D28,"PUBLISHED, PUBLISHED_UNIT_UNVERIFIED, SUPPRESSED or NOT_REPORTED.",Published rate availability
+apic_exp,Number,D30,Reported intentional opioid exposures to APIC,2019 selected; D18 year is filename-based
+apic_exp_status,Text,D30,"NUMERIC, ZERO, SUPP_LT10, BLOCK_LT10 or ABSENT. Unknowns remain blank in numeric field.",Source disclosure classification
+ems_od,Number,D32,Reported overdose-related EMS incidents,2019 selected; D18 year is filename-based
+ems_od_status,Text,D32,"NUMERIC, ZERO, SUPP_LT10, BLOCK_LT10 or ABSENT. Unknowns remain blank in numeric field.",Source disclosure classification
+ems_od_rate,Number,D32,"Published source rate retained without recalculation. Per 1,000 residents",Do not compare rates with different scales or populations
+ems_od_rate_status,Text,D32,"PUBLISHED, PUBLISHED_UNIT_UNVERIFIED, SUPPRESSED or NOT_REPORTED.",Published rate availability
+er_od,Number,D37,Reported overdose-related ER visits by residents,2019 selected; D18 year is filename-based
+er_od_status,Text,D37,"NUMERIC, ZERO, SUPP_LT10, BLOCK_LT10 or ABSENT. Unknowns remain blank in numeric field.",Source disclosure classification
+er_od_rate,Number,D37,"Published source rate retained without recalculation. Per 1,000 residents",Do not compare rates with different scales or populations
+er_od_rate_status,Text,D37,"PUBLISHED, PUBLISHED_UNIT_UNVERIFIED, SUPPRESSED or NOT_REPORTED.",Published rate availability
+od_claim,Number,D38,Reported overdose incidents among Medicaid/BCBSAL recipients,2019 selected; D18 year is filename-based
+od_claim_status,Text,D38,"NUMERIC, ZERO, SUPP_LT10, BLOCK_LT10 or ABSENT. Unknowns remain blank in numeric field.",Source disclosure classification
+od_claim_rate,Number,D38,"Published source rate retained without recalculation. Per 1,000 county residents",Do not compare rates with different scales or populations
+od_claim_rate_status,Text,D38,"PUBLISHED, PUBLISHED_UNIT_UNVERIFIED, SUPPRESSED or NOT_REPORTED.",Published rate availability
+sud_tx,Number,D42,Reported SUD treatment utilization; local export counting unit not independently established,2019 selected; D18 year is filename-based
+sud_tx_status,Text,D42,"NUMERIC, ZERO, SUPP_LT10, BLOCK_LT10 or ABSENT. Unknowns remain blank in numeric field.",Source disclosure classification
+sud_tx_rate,Number,D42,"Published source rate retained without recalculation. Per 1,000 residents",Do not compare rates with different scales or populations
+sud_tx_rate_status,Text,D42,"PUBLISHED, PUBLISHED_UNIT_UNVERIFIED, SUPPRESSED or NOT_REPORTED.",Published rate availability
+arr_d26,Number,D26,"Source 2019 Total Occurences, classified as arrests per researcher clarification; conflicting deaths label retained as concern.",Explicit 2019 column
+arr_d26_status,Text,D26,NUMERIC or MISSING.,Source value availability
+arr_d26_popadj,Number,D26,Source 2019 Population Adjusted values; denominator and rate scale unverified.,Retained as published; not recalculated
+arr_d26_adj_status,Text,D26,PUBLISHED_UNIT_UNVERIFIED or NOT_REPORTED.,Not directly comparable to health rates
+arr_year_note,Text,D18/D26,D18 year comes from filename; D26 has an explicit 2019 field.,Reference-date evidence
+arr_unit_note,Text,D18/D26,Documentation says arrests per researcher. Not verified as unique people; D26 contains a conflicting deaths label.,"Researcher clarification, November 5 2026"

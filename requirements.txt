@@ -1,0 +1,12 @@
+numpy
+pandas
+scipy
+geopandas
+shapely
+matplotlib
+openpyxl
+statsmodels
+libpysal
+esda
+spreg
+gurobipy   # Gurobi license required for the MCLP scenarios
