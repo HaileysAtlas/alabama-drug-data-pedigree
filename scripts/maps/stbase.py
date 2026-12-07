@@ -19,8 +19,11 @@ st = gpd.read_file('data/raw/naturalearth/ne_50m_admin_1_states_provinces.geojso
 al = None
 x0, y0, x1, y1 = co.total_bounds; pad = 30000
 EXT = (x0 - pad - 15000, x1 + pad + 150000, y0 - pad - 75000, y1 + pad)
-roads = gpd.read_file('data/raw/tl_2023_us_primaryroads.shp', bbox=(-89.5, 29.8, -84.3, 35.4)).to_crs(5070)
-roads = roads[roads.FULLNAME.fillna('').str.match(r'^I-\s*\d')]
+try:
+    roads = gpd.read_file('data/raw/tl_2023_us_primaryroads.shp', bbox=(-89.5, 29.8, -84.3, 35.4)).to_crs(5070)
+    roads = roads[roads.FULLNAME.fillna('').str.match(r'^I-\s*\d')]
+except Exception:
+    roads = None
 cen = pd.read_csv('data/al_cenpop2020.csv')
 from pyproj import Transformer
 tr = Transformer.from_crs(4326, 5070, always_xy=True)
