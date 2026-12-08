@@ -1,0 +1,13 @@
+Variant,Spearman with main,Top-10 shared with main
+Pedigree weights (main),1.0,10
+Equal weights,0.992,9
+Phenomenon correspondence only,0.996,9
+Without arrests,0.926,8
+Tier 1-2 sources only,0.865,9
+Leave out: Drug arrests,0.926,8
+Leave out: Overdose deaths,0.982,9
+Leave out: EMS overdose incidents,0.974,9
+Leave out: ED overdose visits,0.948,9
+Leave out: Poison center exposures,0.97,9
+Leave out: Insured overdoses,0.99,10
+Leave out: SUD treatment,0.937,8

@@ -1,0 +1,36 @@
+Profile,Measure,Claim,Align,P_old,GC_old,GI_old,TS_old,CC_old,DC_old,PC_old,GI,GC,P,TS,CC,DC,PC,PI,WL,k,PI_old,WL_old,Tier,Tier_old
+E01-C1,All drug arrests,C1 Enforcement activity,Aligned (2019 per researcher retrieval record),3,3,NE,2,3,2,4,2,2,3,2,3,2,4,2.5714285714285716,2,7,2.8333333333333335,2.0,2,2
+E01-C2,All drug arrests (as drug-activity indicator),C2 Underlying drug activity,Aligned (2019 per researcher retrieval record),3,3,NE,2,3,2,2,2,2,3,2,3,2,2,2.2857142857142856,2,7,2.5,2.0,3,2
+E02-C1,Heroin arrests,C1 Enforcement activity,Aligned (2019 per researcher retrieval record),3,3,NE,2,3,2,4,2,2,3,2,3,2,4,2.5714285714285716,2,7,2.8333333333333335,2.0,2,2
+E02-C2,Heroin arrests (as drug-activity indicator),C2 Underlying drug activity,Aligned (2019 per researcher retrieval record),3,3,NE,2,3,2,2,2,2,3,2,3,2,2,2.2857142857142856,2,7,2.5,2.0,3,2
+E03-C1,Marijuana arrests,C1 Enforcement activity,Aligned (2019 per researcher retrieval record),3,3,NE,2,3,2,4,2,2,3,2,3,2,4,2.5714285714285716,2,7,2.8333333333333335,2.0,2,2
+E03-C2,Marijuana arrests (as drug-activity indicator),C2 Underlying drug activity,Aligned (2019 per researcher retrieval record),3,3,NE,2,3,2,2,2,2,3,2,3,2,2,2.2857142857142856,2,7,2.5,2.0,3,2
+E04-C1,Other-drug arrests,C1 Enforcement activity,Aligned (2019 per researcher retrieval record),3,3,NE,2,3,2,4,2,2,3,2,3,2,4,2.5714285714285716,2,7,2.8333333333333335,2.0,2,2
+E04-C2,Other-drug arrests (as drug-activity indicator),C2 Underlying drug activity,Aligned (2019 per researcher retrieval record),3,3,NE,2,3,2,2,2,2,3,2,3,2,2,2.2857142857142856,2,7,2.5,2.0,3,2
+E05-C1,Synthetic-drug arrests,C1 Enforcement activity,Aligned (2019 per researcher retrieval record),3,3,NE,2,3,2,4,2,2,3,2,3,2,4,2.5714285714285716,2,7,2.8333333333333335,2.0,2,2
+E05-C2,Synthetic-drug arrests (as drug-activity indicator),C2 Underlying drug activity,Aligned (2019 per researcher retrieval record),3,3,NE,2,3,2,2,2,2,3,2,3,2,2,2.2857142857142856,2,7,2.5,2.0,3,2
+H01,"All-drug overdose deaths (ICD-10 X40–X44, X60–X64, X85, Y10–Y14)",C3 Drug-related health harm,Aligned,4,3,NE,4,1,4,4,2,2,4,4,1,4,4,3.0,1,7,3.3333333333333335,1.0,3,3
+H02,Overdose-related EMS incidents,C3 Drug-related health harm,Aligned,4,3,3,4,2,3,3,4,2,4,4,2,3,3,3.142857142857143,2,7,3.142857142857143,2.0,2,2
+H03,Overdose-related ER visits by county residents,C3 Drug-related health harm,Aligned,3,3,4,4,3,3,3,4,3,3,4,3,3,3,3.2857142857142856,3,7,3.2857142857142856,3.0,1,1
+H04,Opioid-related exposures reported to the Alabama Poison Information Center,C3 Drug-related health harm,Aligned,3,3,NE,4,1,3,2,2,2,3,4,1,3,2,2.4285714285714284,1,7,2.6666666666666665,1.0,3,3
+H05,Overdoses among Medicaid and BCBSAL recipients,C3 Drug-related health harm,Aligned,3,3,NE,4,1,2,3,2,2,3,4,1,2,3,2.4285714285714284,1,7,2.6666666666666665,1.0,3,3
+S01,Opioid prescriptions among Medicaid and BCBSAL recipients,C4 Service and resource capacity,Aligned,3,3,NE,4,3,3,3,2,2,3,4,3,3,3,2.857142857142857,2,7,3.1666666666666665,3.0,2,2
+S02,Opioid treatment among Medicaid and BCBSAL recipients,C4 Service and resource capacity,Aligned,3,3,NE,4,3,3,3,2,2,3,4,3,3,3,2.857142857142857,2,7,3.1666666666666665,3.0,2,2
+S03,Substance use disorder treatment,C4 Service and resource capacity,Aligned,4,3,NE,4,3,3,3,2,2,4,4,3,3,3,3.0,2,7,3.3333333333333335,3.0,2,1
+C01,"Resident population, July 1, 2019",C5 Population and socioeconomic context,Aligned,4,3,4,4,4,4,4,4,4,4,4,4,4,4,4.0,4,7,3.857142857142857,3.0,1,1
+C02,Age and sex,C5 Population and socioeconomic context,Partial (2019–2023 pooled),4,3,4,3,4,4,4,4,4,4,3,4,4,4,3.857142857142857,3,7,3.7142857142857144,3.0,1,1
+C03,Race (2020 Census),C5 Population and socioeconomic context,Partial (2020 decennial; within ACS window),4,3,4,4,4,4,4,4,4,4,4,4,4,4,4.0,4,7,3.857142857142857,3.0,1,1
+C04,Educational attainment,C5 Population and socioeconomic context,Partial (2019–2023 pooled),4,3,4,3,4,4,4,4,4,4,3,4,4,4,3.857142857142857,3,7,3.7142857142857144,3.0,1,1
+C05,Business establishments (2022 Economic Census),C5 Population and socioeconomic context,Partial (2022; within ACS window),4,3,4,4,3,4,4,4,4,4,4,3,4,4,3.857142857142857,3,7,3.7142857142857144,3.0,1,1
+C06,Health insurance coverage,C5 Population and socioeconomic context,Partial (2019–2023 pooled),4,3,4,3,4,4,4,4,4,4,3,4,4,4,3.857142857142857,3,7,3.7142857142857144,3.0,1,1
+C07,Housing characteristics,C5 Population and socioeconomic context,Partial (2019–2023 pooled),4,3,4,3,4,4,4,4,4,4,3,4,4,4,3.857142857142857,3,7,3.7142857142857144,3.0,1,1
+C08,Household income (2023 dollars),C5 Population and socioeconomic context,Partial (2019–2023 pooled),4,3,4,3,4,4,4,4,4,4,3,4,4,4,3.857142857142857,3,7,3.7142857142857144,3.0,1,1
+C09,Median income (2023 dollars),C5 Population and socioeconomic context,Partial (2019–2023 pooled),4,3,4,3,4,4,4,4,4,4,3,4,4,4,3.857142857142857,3,7,3.7142857142857144,3.0,1,1
+C10,Poverty status,C5 Population and socioeconomic context,Partial (2019–2023 pooled),4,3,4,3,4,4,4,4,4,4,3,4,4,4,3.857142857142857,3,7,3.7142857142857144,3.0,1,1
+C11,Family poverty status,C5 Population and socioeconomic context,Partial (2019–2023 pooled),4,3,4,3,4,4,4,4,4,4,3,4,4,4,3.857142857142857,3,7,3.7142857142857144,3.0,1,1
+C12,Unemployment (EEO occupation table),C5 Population and socioeconomic context,Misaligned (2014–2018),4,3,4,3,1,3,1,4,4,4,3,1,3,1,2.857142857142857,1,7,2.7142857142857144,1.0,X,X
+C13,Employment and unemployment (selected economic characteristics),C5 Population and socioeconomic context,Partial (2019–2023 pooled),4,3,4,3,4,4,4,4,4,4,3,4,4,4,3.857142857142857,3,7,3.7142857142857144,3.0,1,1
+C14,NCHS urban–rural classification,C5 Population and socioeconomic context,Partial (2023 scheme; within ACS window),3,3,4,4,4,4,4,4,4,3,4,4,4,4,3.857142857142857,3,7,3.7142857142857144,3.0,1,1
+N01-C1,"NIBRS drug/narcotic offense records (report type Offense), 2020",C1 Enforcement activity,Misaligned (2020; first NIBRS year in Alabama),3,3,NE,4,2,2,4,2,2,3,4,2,2,4,2.7142857142857144,2,7,3.0,2.0,X,X
+N01-C2,"NIBRS drug/narcotic offense records as drug-activity indicator, 2020",C2 Underlying drug activity,Misaligned (2020; first NIBRS year in Alabama),3,3,NE,4,2,2,2,2,2,3,4,2,2,2,2.4285714285714284,2,7,2.6666666666666665,2.0,X,X
+R01-C4,County access to an adult drug court (own or served by another county),C4 Service and resource capacity,Partial (FY2019 statewide statement; county map 2026),3,2,3,3,1,3,2,3,2,3,3,1,3,2,2.4285714285714284,1,7,2.4285714285714284,1.0,3,3
