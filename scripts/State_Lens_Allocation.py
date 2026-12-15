@@ -17,19 +17,21 @@ OUT = BOX / "results" / "State_Lens_Allocation_Results.xlsx"
 OD_ORIG, OD_DEST, OD_MIN, OD_MILES = "Origin_GEOID", "Dest_GEOID", "Total_Minutes", "Total_Miles"
 
 T_LIST = [30, 45, 60]                 # coverage standards (minutes)
-P_LIST = [1, 2, 3, 5, 7, 10, 13]      # 7 = ADETF regional divisions; 13 = counties with an existing OTP
+P_LIST = [1, 2, 3, 5, 7, 10, 16]      # 7 = ADETF regional divisions; 16 = counties with a certified OTP (ADMH: 21 programs)
 LENSES = {                            # lens name: (count field, rate field, suppression flag)
     "Enforcement (arrests)":   ("ARR_ALL", "ARR_R100K", "ARR_SUP"),
     "Health (ER visits)":      ("ER_N",    "ER_R100K",  "ER_SUP"),
     "Health (SUD treatment)":  ("SUD_N",   "SUD_R100K", "SUD_SUP"),   # sensitivity lens
 }
-# Existing opioid treatment programs (17 facilities) assigned to counties by city. Verify by geocoding in ArcGIS.
+# Certified opioid treatment programs (21; ADMH) assigned to counties by city. Verify by geocoding in ArcGIS.
 OTP_CITY_COUNTY = {"Alabaster": "Shelby", "Bessemer": "Jefferson", "Birmingham": "Jefferson", "Cullman": "Cullman",
                    "Gadsden": "Etowah", "Grand Bay": "Mobile", "Huntsville": "Madison", "Jasper": "Walker",
                    "Mobile": "Mobile", "Montgomery": "Montgomery", "Newton": "Dale", "Oxford": "Calhoun",
-                   "Sheffield": "Colbert", "Stevenson": "Jackson", "Tuscaloosa": "Tuscaloosa"}
+                   "Sheffield": "Colbert", "Stevenson": "Jackson", "Tuscaloosa": "Tuscaloosa",
+                   "Clanton": "Chilton", "Hamilton": "Marion", "Dothan": "Houston"}
 OTP_CITIES = ["Alabaster", "Bessemer", "Birmingham", "Birmingham", "Cullman", "Gadsden", "Grand Bay", "Huntsville",
-              "Huntsville", "Jasper", "Mobile", "Montgomery", "Newton", "Oxford", "Sheffield", "Stevenson", "Tuscaloosa"]
+              "Huntsville", "Jasper", "Mobile", "Montgomery", "Newton", "Oxford", "Sheffield", "Stevenson", "Tuscaloosa",
+              "Clanton", "Hamilton", "Mobile", "Dothan"]
 
 norm = lambda s: re.sub(r"[^a-z]", "", str(s).lower())
 
@@ -135,9 +137,9 @@ for form in ("count", "rate"):
                 otp_sel = [idx[g] for g in otp_geo]
                 opt_sel, _ = solve_mclp(w, T, len(otp_sel))
                 exist_rows.append({"Demand form": form, "Suppressed": supp, "T (min)": T, "Lens": lens,
-                                   "Existing OTP counties (p = 13) coverage (%)": covered_share(w, otp_sel, T)[0],
-                                   "Optimal p = 13 coverage (%)": covered_share(w, opt_sel, T)[0],
-                                   "Optimal p = 13 counties": names(opt_sel)})
+                                   "Existing OTP counties (p = 16) coverage (%)": covered_share(w, otp_sel, T)[0],
+                                   "Optimal p = 16 coverage (%)": covered_share(w, opt_sel, T)[0],
+                                   "Optimal p = 16 counties": names(opt_sel)})
                 # --- ADETF structure: one site per division vs. unconstrained p = 7
                 reg_sel, _ = solve_mclp(w, T, 7, fixed_regions=True)
                 free_sel, _ = solve_mclp(w, T, 7)
@@ -167,8 +169,8 @@ print(f"\n{len(res)} MCLP scenarios solved to optimality with Gurobi {'.'.join(m
 b = res[(res["Demand form"] == "count") & (res.Suppressed == "zero")]
 print("\nMCLP coverage (%), counts, suppressed counties = 0:")
 print(b.pivot_table(index=["T (min)", "p"], columns="Lens", values="Coverage (%)").round(1).to_string())
-c = cr[(cr["Demand form"] == "count") & (cr.Suppressed == "zero") & (cr.p.isin([7, 13]))]
-print("\nCross-lens coverage (%), p = 7 and 13:")
+c = cr[(cr["Demand form"] == "count") & (cr.Suppressed == "zero") & (cr.p.isin([7, 16]))]
+print("\nCross-lens coverage (%), p = 7 and 16:")
 print(c.pivot_table(index=["T (min)", "p", "Optimized for"], columns="Evaluated on", values="Coverage (%)").round(1).to_string())
 print("\nOverlap of enforcement and ER-visit allocations (Jaccard), counts, suppressed = 0:")
 print(ov[(ov["Demand form"] == "count") & (ov.Suppressed == "zero")].pivot_table(index="p", columns="T (min)", values="Jaccard").round(2).to_string())

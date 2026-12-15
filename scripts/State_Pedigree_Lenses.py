@@ -113,7 +113,7 @@ cs = lambda w, sel, T: 100 * w[(M[:, sel] <= T).any(axis=1)].sum() / w.sum()
 def run(LW, tag):
     rows, cross = [], []
     for T in (30, 45, 60):
-        for p in (1, 2, 3, 5, 7, 10, 13):
+        for p in (1, 2, 3, 5, 7, 10, 16):
             sels = {}
             for L, w in LW.items():
                 sel = mclp(w, T, p); sels[L] = set(sel)
@@ -148,3 +148,29 @@ with pd.ExcelWriter(RES / 'Pedigree_Lens_Allocation.xlsx') as xw:
     SUMM.to_excel(xw, sheet_name='Loss_Summary', index=False); WORST.to_excel(xw, sheet_name='Worst_Case_Loss', index=False)
     MCp.to_excel(xw, sheet_name='MCLP_PopWeighted', index=False); SUMMp.to_excel(xw, sheet_name='Loss_Summary_PopWeighted', index=False)
     WORSTp.to_excel(xw, sheet_name='Worst_Case_PopWeighted', index=False)
+
+# ---- confidence: county characteristics and treatment access (21 certified OTPs in 16 counties; ADMH)
+otp = pd.read_csv(ROOT / 'data/facilities/OTP_Geocoded.csv', dtype={'County GEOID': str})
+otp_cty = set(otp['County GEOID'].astype(int)); has_otp = np.array([g in otp_cty for g in geo])
+near = np.nanmin(M[:, has_otp], axis=1)
+acc = []
+def partial(x, y, z):
+    rx = stats.rankdata(x); ry = stats.rankdata(y); rz = stats.rankdata(z)
+    ex = rx - np.polyval(np.polyfit(rz, rx, 1), rz); ey = ry - np.polyval(np.polyfit(rz, ry, 1), rz)
+    return stats.pearsonr(ex, ey)[0]
+for k in LENS:
+    c = out[f'{k.upper()}_CONF'].values; low = c < 0.5
+    row = {'Pedigree': k, 'Median confidence': round(np.median(c), 2), 'Counties below 0.50': int(low.sum()),
+           'Low-confidence counties with an OTP': int((low & has_otp).sum()), 'Other counties with an OTP': int((~low & has_otp).sum()),
+           'Median minutes to nearest OTP county, low': round(np.median(near[low]), 1) if low.any() else np.nan,
+           'Median minutes to nearest OTP county, other': round(np.median(near[~low]), 1),
+           'Mann-Whitney p': round(stats.mannwhitneyu(near[low], near[~low]).pvalue, 3) if low.sum() > 1 else np.nan,
+           'Mean % Black, low': round(cty.PCT_BLACK[low].mean(), 1) if low.any() else np.nan, 'Mean % Black, other': round(cty.PCT_BLACK[~low].mean(), 1)}
+    for v in ['POP2019', 'PCT_POV', 'NCHS_CODE', 'PCT_BLACK']:
+        row[f'rho {v}'] = round(stats.spearmanr(c, cty[v])[0], 2)
+        if v != 'POP2019': row[f'partial rho {v} | log pop'] = round(partial(c, cty[v].values, np.log(pop)), 2)
+    acc.append(row)
+ACC = pd.DataFrame(acc); print(ACC.T.to_string())
+print('OTP counties:', len(otp_cty), '| nonmetropolitan OTP counties:', int((has_otp & (cty.NCHS_CODE.values >= 5)).sum()))
+with pd.ExcelWriter(RES / 'Pedigree_Lens_Allocation.xlsx', mode='a', engine='openpyxl') as xw:
+    ACC.to_excel(xw, sheet_name='Confidence_Access', index=False)

@@ -16,3 +16,7 @@
 15,Treatment Centers Inc,3430 N Jackson Hwy,Sheffield,35660,"3430 N JACKSON HWY, SHEFFIELD, AL, 35660",-87.676238043846,34.766487057805,Colbert,01033,Address,Colbert,True
 16,"BHG LXX, LLC",196 County Road 85,Stevenson,35772,"196 CO RD 85, STEVENSON, AL, 35772",-85.811100760529,34.872731381383,Jackson,01071,Address,Jackson,True
 17,"TTC, LLC",1001 Mimosa Park Rd,Tuscaloosa,35405,"1001 MIMOSA PARK RD, TUSCALOOSA, AL, 35405",-87.55699055872,33.155202424585,Tuscaloosa,01125,Address,Tuscaloosa,True
+18,Chilton County Treatment Center,2100 Holiday Inn Dr,Clanton,35046,,-86.655,32.862,Chilton,01021,Approximate (city/interchange); author to geocode,Chilton,True
+19,Marion County Treatment Center,1879 Military St S,Hamilton,35570,,-87.988,34.129,Marion,01093,Approximate (city); author to geocode,Marion,True
+20,Mobile Metro Treatment Center (Metro Treatment of Alabama),1924-C Dauphin Island Pkwy,Mobile,36605,,-88.082,30.661,Mobile,01097,Approximate (city); author to geocode,Mobile,True
+21,"Houston County program (SpectraCare Health Systems, Dothan; author to confirm)",1672 Columbia Hwy,Dothan,36303,,-85.347,31.207,Houston,01069,Approximate (city); author to geocode and confirm program,Houston,True
