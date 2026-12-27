@@ -13,7 +13,7 @@ tf = pd.read_excel('data/facilities/Alabama_2019_NSSATS_and_Task_Force_Divisions
 co['DIV'] = co.NAME.map(dict(zip(tf.County.str.strip(), tf['Regional division'].str.strip())))
 assert co.DIV.notna().all()
 div = co[['DIV', 'geometry']].dissolve('DIV').reset_index()
-otp = pd.read_csv('data/facilities/OTP_Geocoded.csv'); otp['X'], otp['Y'] = tr.transform(otp.Longitude.values, otp.Latitude.values)
+otp = pd.read_csv('data/facilities/OTP_Geocoded.csv'); otp = otp[otp.ADMH_2019].copy(); otp['X'], otp['Y'] = tr.transform(otp.Longitude.values, otp.Latitude.values)
 cenx = co.merge(cen[['GEOID', 'X', 'Y']], on='GEOID', suffixes=('', '_c'))
 wcol = {'Enforcement (arrests)': 'ARR_ALL', 'Health (ER visits)': 'ER_N', 'Health (SUD treatment)': 'SUD_N'}
 fig, axs = plt.subplots(1, 3, figsize=(16.5, 8.0)); plt.subplots_adjust(wspace=0.03)
@@ -47,7 +47,7 @@ for ax, (lens, ttl, colr) in zip(axs, PAN):
         patch(colr, 'Selected county'), Line2D([], [], ls='none', marker='*', markersize=11, markerfacecolor='#E69800', markeredgecolor='black', label='Population center (site)'),
         patch(light, f'Covered within 45 min (n = {covered.sum()})'), patch('white', 'Not covered'),
         Line2D([], [], color='#303030', lw=1.3, ls=(0, (5, 2)), label='ADETF division (A–G)'),
-        Line2D([], [], ls='none', marker='^', markersize=6, markerfacecolor='#B2182B', markeredgecolor='white', label='Opioid treatment program (21)')], fs=6.8)
+        Line2D([], [], ls='none', marker='^', markersize=6, markerfacecolor='#B2182B', markeredgecolor='white', label='Opioid treatment program (21; ADMH 2019)')], fs=6.8)
     panel_title(ax, ttl); scale_north(ax)
 save(fig, 'State_MCLP_p7_T45.png')
 # reference map: OTPs geocoded + ADETF divisions
@@ -62,6 +62,6 @@ OF = {'Bessemer': (-5, -3, 'right', 'top'), 'Birmingham': (6, 2, 'left', 'bottom
 for c_, gq in otp.groupby('City'):
     k = len(gq); x, y = gq.X.mean(), gq.Y.mean(); dx, dy, ha, va = OF.get(c_, (6, 0, 'left', 'center'))
     ax.annotate(c_ + (f' ({k})' if k > 1 else ''), (x, y), xytext=(dx, dy), textcoords='offset points', ha=ha, va=va, fontsize=7, zorder=12, path_effects=HALO)
-legend(ax, 'Reference networks', [Line2D([], [], ls='none', marker='^', markersize=7, markerfacecolor='#B2182B', markeredgecolor='white', label='Opioid treatment program\n(21 in 16 counties)')]
+legend(ax, 'Reference networks', [Line2D([], [], ls='none', marker='^', markersize=7, markerfacecolor='#B2182B', markeredgecolor='white', label='Opioid treatment program\n(21 in 15 counties; ADMH 2019)')]
        + [patch(DC[d_], f'ADETF division {d_} (n = {(co.DIV == d_).sum()})') for d_ in 'ABCDEFG'], fs=7)
 scale_north(ax); save(fig, 'State_Reference_OTP_ADETF.png')

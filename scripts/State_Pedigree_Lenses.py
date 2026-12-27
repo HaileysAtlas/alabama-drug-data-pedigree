@@ -13,6 +13,7 @@ MCLP demand = S_i (Magliocca); sensitivity: S_i * population.
 
 Inputs: results/Alabama_County_Join_2019.csv, Pedigree_Rescored_GC_GI.csv, NIBRS2020_Completeness_County.csv, Alabama_County_OD_DriveTime.csv
 Outputs: results/Pedigree_Lens_County.csv, Pedigree_Lens_Source_Weights.csv, Pedigree_Lens_Allocation.xlsx
+Sensitivity (Draft 19): NCHS modeled 2019 overdose mortality (all 67 counties) in place of observed deaths, same weight.
 """
 from pathlib import Path
 import numpy as np, pandas as pd
@@ -113,7 +114,7 @@ cs = lambda w, sel, T: 100 * w[(M[:, sel] <= T).any(axis=1)].sum() / w.sum()
 def run(LW, tag):
     rows, cross = [], []
     for T in (30, 45, 60):
-        for p in (1, 2, 3, 5, 7, 10, 16):
+        for p in (1, 2, 3, 5, 7, 10, 15):
             sels = {}
             for L, w in LW.items():
                 sel = mclp(w, T, p); sels[L] = set(sel)
@@ -149,9 +150,9 @@ with pd.ExcelWriter(RES / 'Pedigree_Lens_Allocation.xlsx') as xw:
     MCp.to_excel(xw, sheet_name='MCLP_PopWeighted', index=False); SUMMp.to_excel(xw, sheet_name='Loss_Summary_PopWeighted', index=False)
     WORSTp.to_excel(xw, sheet_name='Worst_Case_PopWeighted', index=False)
 
-# ---- confidence: county characteristics and treatment access (21 certified OTPs in 16 counties; ADMH)
+# ---- confidence: county characteristics and treatment access (21 OTPs in 15 counties; ADMH 2019 directory, D. White review)
 otp = pd.read_csv(ROOT / 'data/facilities/OTP_Geocoded.csv', dtype={'County GEOID': str})
-otp_cty = set(otp['County GEOID'].astype(int)); has_otp = np.array([g in otp_cty for g in geo])
+otp_cty = set(otp.loc[otp.ADMH_2019, 'County GEOID'].astype(int)); has_otp = np.array([g in otp_cty for g in geo])
 near = np.nanmin(M[:, has_otp], axis=1)
 acc = []
 def partial(x, y, z):
@@ -174,3 +175,43 @@ ACC = pd.DataFrame(acc); print(ACC.T.to_string())
 print('OTP counties:', len(otp_cty), '| nonmetropolitan OTP counties:', int((has_otp & (cty.NCHS_CODE.values >= 5)).sum()))
 with pd.ExcelWriter(RES / 'Pedigree_Lens_Allocation.xlsx', mode='a', engine='openpyxl') as xw:
     ACC.to_excel(xw, sheet_name='Confidence_Access', index=False)
+
+# ---- sensitivity: NCHS modeled overdose mortality (67 counties) in place of observed deaths, same weight (Draft 19)
+mod = pd.read_csv(ROOT / 'data/cdr_county_2019/NCHS_Modeled_Overdose_Mortality_2019.csv', dtype={'GEOID': str})
+mrate = cty.GEOID.astype(int).map(dict(zip(mod.GEOID.astype(int), mod.Modeled_rate))).astype(float)
+assert mrate.notna().all()
+Zm = Z.copy(); Zm['Overdose deaths'] = ((mrate - mrate.min()) / (mrate.max() - mrate.min())).values
+A_obs = A.copy(); A['Overdose deaths'] = 1.0           # modeled estimates exist for every county
+modrows, LWm = [], {}
+for k in LENS:
+    sc, cf = score(W[k], Zm); LWm[k] = sc.values
+    base = out[f'{k.upper()}_SCORE']; rk = sc.rank(ascending=False, method='first')
+    t_main = set(out.nsmallest(10, f'{k.upper()}_RANK').COUNTY); t_mod = set(rk[rk <= 10].index)
+    modrows.append({'Pedigree': k, 'Spearman with main': round(stats.spearmanr(sc, base)[0], 3), 'Top-10 shared': len(t_main & t_mod),
+                    'Top 10 (modeled deaths)': ', '.join(rk.sort_values().index[:10]), 'Entering top 10': ', '.join(sorted(t_mod - t_main)),
+                    'Leaving top 10': ', '.join(sorted(t_main - t_mod)), 'Median confidence (modeled)': round(float(np.median(cf)), 2),
+                    'Counties below 0.50 (modeled)': int((cf < 0.5).sum())})
+    out[f'{k.upper()}_SCORE_MODELED'] = sc.values; out[f'{k.upper()}_CONF_MODELED'] = cf.values
+A = A_obs
+MODS = pd.DataFrame(modrows); print(MODS.T.to_string())
+MCm, CRm, SUMMm, WORSTm = run(LWm, 'Pedigree score, modeled deaths')
+key = ['T (min)', 'p', 'Lens']
+a_ = MC[~MC.Lens.str.startswith('Shared')].set_index(key)['Selected counties']; b_ = MCm[~MCm.Lens.str.startswith('Shared')].set_index(key)['Selected counties']
+SITE = pd.DataFrame({'Main': a_, 'Modeled deaths': b_}).reset_index()
+SITE['Shared sites'] = [len(set(x.split('; ')) & set(y.split('; '))) for x, y in zip(SITE.Main, SITE['Modeled deaths'])]
+SITE['Same sites'] = SITE.Main == SITE['Modeled deaths']
+# how well the main allocation serves the modeled-death surface (loss vs. its own optimum)
+lossm = []
+for (T, p, L), sel in a_.items():
+    selj = [cty.COUNTY.tolist().index(c) for c in sel.split('; ')]
+    optm = MCm[(MCm['T (min)'] == T) & (MCm.p == p) & (MCm.Lens == L)]['Coverage (%)'].iloc[0]
+    lossm.append({'T (min)': T, 'p': p, 'Lens': L, 'Loss on modeled surface (pp)': round(optm - cs(LWm[L], selj, T), 2)})
+LOSSM = pd.DataFrame(lossm)
+print(SITE.groupby('Lens')[['Shared sites', 'Same sites']].agg(['mean', 'sum']).round(2).to_string())
+print(LOSSM.groupby('Lens')['Loss on modeled surface (pp)'].agg(['median', 'max']).round(1).to_string())
+print(SITE[(SITE['T (min)'] == 45) & (SITE.p == 7)].to_string(index=False))
+print(WORSTm.to_string(index=False))
+with pd.ExcelWriter(RES / 'Pedigree_Lens_Allocation.xlsx', mode='a', engine='openpyxl') as xw:
+    MODS.to_excel(xw, sheet_name='Modeled_Deaths', index=False); SITE.to_excel(xw, sheet_name='Modeled_Deaths_Sites', index=False)
+    LOSSM.to_excel(xw, sheet_name='Modeled_Deaths_Loss', index=False); WORSTm.to_excel(xw, sheet_name='Modeled_Deaths_WorstCase', index=False)
+out.to_csv(RES / 'Pedigree_Lens_County.csv', index=False)

@@ -17,21 +17,15 @@ OUT = BOX / "results" / "State_Lens_Allocation_Results.xlsx"
 OD_ORIG, OD_DEST, OD_MIN, OD_MILES = "Origin_GEOID", "Dest_GEOID", "Total_Minutes", "Total_Miles"
 
 T_LIST = [30, 45, 60]                 # coverage standards (minutes)
-P_LIST = [1, 2, 3, 5, 7, 10, 16]      # 7 = ADETF regional divisions; 16 = counties with a certified OTP (ADMH: 21 programs)
+P_LIST = [1, 2, 3, 5, 7, 10, 15]      # 7 = ADETF regional divisions; 15 = counties with an OTP in the ADMH 2019 directory (21 programs)
 LENSES = {                            # lens name: (count field, rate field, suppression flag)
     "Enforcement (arrests)":   ("ARR_ALL", "ARR_R100K", "ARR_SUP"),
     "Health (ER visits)":      ("ER_N",    "ER_R100K",  "ER_SUP"),
     "Health (SUD treatment)":  ("SUD_N",   "SUD_R100K", "SUD_SUP"),   # sensitivity lens
 }
-# Certified opioid treatment programs (21; ADMH) assigned to counties by city. Verify by geocoding in ArcGIS.
-OTP_CITY_COUNTY = {"Alabaster": "Shelby", "Bessemer": "Jefferson", "Birmingham": "Jefferson", "Cullman": "Cullman",
-                   "Gadsden": "Etowah", "Grand Bay": "Mobile", "Huntsville": "Madison", "Jasper": "Walker",
-                   "Mobile": "Mobile", "Montgomery": "Montgomery", "Newton": "Dale", "Oxford": "Calhoun",
-                   "Sheffield": "Colbert", "Stevenson": "Jackson", "Tuscaloosa": "Tuscaloosa",
-                   "Clanton": "Chilton", "Hamilton": "Marion", "Dothan": "Houston"}
-OTP_CITIES = ["Alabaster", "Bessemer", "Birmingham", "Birmingham", "Cullman", "Gadsden", "Grand Bay", "Huntsville",
-              "Huntsville", "Jasper", "Mobile", "Montgomery", "Newton", "Oxford", "Sheffield", "Stevenson", "Tuscaloosa",
-              "Clanton", "Hamilton", "Mobile", "Dothan"]
+# Opioid treatment programs in 2019 (D. White review of the 2019 ADMH Level I-O directory and the SAMHSA 2019 survey directory).
+# Each county with at least one program is one site of the reference network.
+OTP_CSV = BOX / "data" / "facilities" / "OTP_Geocoded.csv"
 
 norm = lambda s: re.sub(r"[^a-z]", "", str(s).lower())
 
@@ -59,8 +53,14 @@ print(f"Counties: {n} | OD pairs filled from reverse direction: {missing} | max 
 tf = pd.read_excel(TF_XLSX, sheet_name="ADETF divisions by county")
 region = {name2geo[norm(c)]: r for c, r in zip(tf.County, tf["Regional division"])}
 assert len(region) == 67, "ADETF region list does not cover all 67 counties"
-otp_geo = sorted({name2geo[norm(OTP_CITY_COUNTY[c])] for c in OTP_CITIES})
-print(f"ADETF divisions: {sorted(set(region.values()))} | OTP counties: {len(otp_geo)}")
+otp = pd.read_csv(OTP_CSV, dtype={"County GEOID": str})
+ROSTERS = {"ADMH 2019": sorted(set(otp.loc[otp.ADMH_2019, "County GEOID"].astype(int))),
+           "SAMHSA 2019": sorted(set(otp.loc[otp.SAMHSA_2019, "County GEOID"].astype(int)))}
+# geography check: MedMark (Newton) assigned to Dale County, as filed in the ADMH directory
+_dale = otp.loc[otp.ADMH_2019].copy(); _dale.loc[_dale.ID.astype(str) == "04", "County GEOID"] = "01045"
+ROSTERS["ADMH 2019, MedMark in Dale"] = sorted(set(_dale["County GEOID"].astype(int)))
+otp_geo = ROSTERS["ADMH 2019"]
+print(f"ADETF divisions: {sorted(set(region.values()))} | OTP counties: " + "; ".join(f"{k} {len(v)}" for k, v in ROSTERS.items()))
 
 
 def demand(lens, form, supp):
@@ -133,13 +133,15 @@ for form in ("count", "rate"):
                     k, sel = lscp(w, T, share)
                     lscp_rows.append({"Demand form": form, "Suppressed": supp, "T (min)": T, "Lens": lens,
                                       "Target coverage (%)": share, "Minimum p": k, "Selected counties": names(sel)})
-                # --- existing OTP network vs. optimal with the same p
-                otp_sel = [idx[g] for g in otp_geo]
-                opt_sel, _ = solve_mclp(w, T, len(otp_sel))
-                exist_rows.append({"Demand form": form, "Suppressed": supp, "T (min)": T, "Lens": lens,
-                                   "Existing OTP counties (p = 16) coverage (%)": covered_share(w, otp_sel, T)[0],
-                                   "Optimal p = 16 coverage (%)": covered_share(w, opt_sel, T)[0],
-                                   "Optimal p = 16 counties": names(opt_sel)})
+                # --- existing OTP network vs. optimal with the same number of sites (one row per roster)
+                for rname, rgeo in ROSTERS.items():
+                    otp_sel = [idx[g] for g in rgeo]
+                    opt_sel, _ = solve_mclp(w, T, len(otp_sel))
+                    exist_rows.append({"Demand form": form, "Suppressed": supp, "T (min)": T, "Lens": lens, "Roster": rname,
+                                       "Sites (counties)": len(otp_sel),
+                                       "Existing OTP counties coverage (%)": covered_share(w, otp_sel, T)[0],
+                                       "Optimal same-p coverage (%)": covered_share(w, opt_sel, T)[0],
+                                       "Optimal same-p counties": names(opt_sel)})
                 # --- ADETF structure: one site per division vs. unconstrained p = 7
                 reg_sel, _ = solve_mclp(w, T, 7, fixed_regions=True)
                 free_sel, _ = solve_mclp(w, T, 7)
@@ -169,8 +171,8 @@ print(f"\n{len(res)} MCLP scenarios solved to optimality with Gurobi {'.'.join(m
 b = res[(res["Demand form"] == "count") & (res.Suppressed == "zero")]
 print("\nMCLP coverage (%), counts, suppressed counties = 0:")
 print(b.pivot_table(index=["T (min)", "p"], columns="Lens", values="Coverage (%)").round(1).to_string())
-c = cr[(cr["Demand form"] == "count") & (cr.Suppressed == "zero") & (cr.p.isin([7, 16]))]
-print("\nCross-lens coverage (%), p = 7 and 16:")
+c = cr[(cr["Demand form"] == "count") & (cr.Suppressed == "zero") & (cr.p.isin([7, 15]))]
+print("\nCross-lens coverage (%), p = 7 and 15:")
 print(c.pivot_table(index=["T (min)", "p", "Optimized for"], columns="Evaluated on", values="Coverage (%)").round(1).to_string())
 print("\nOverlap of enforcement and ER-visit allocations (Jaccard), counts, suppressed = 0:")
 print(ov[(ov["Demand form"] == "count") & (ov.Suppressed == "zero")].pivot_table(index="p", columns="T (min)", values="Jaccard").round(2).to_string())
